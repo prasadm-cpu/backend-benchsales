@@ -1,0 +1,33 @@
+name: Deploy Backend
+
+on:
+  push:
+    branches: [dev]
+  pull_request: 
+    branches:
+      - dev
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Copy to server temp
+        uses: appleboy/scp-action@v0.1.4
+        with:
+          host: ${{ secrets.EC2_DEV_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_DEV_SSH_KEY }}
+          source: "."
+          target: "/var/www/benchsales-backend/temp"
+
+      - name: Run deploy
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_DEV_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_DEV_SSH_KEY }}
+          script: |
+            bash /var/www/benchsales-backend/deploy.sh
